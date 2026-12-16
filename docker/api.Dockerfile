@@ -8,13 +8,14 @@ RUN useradd --create-home --uid 10001 appuser
 
 WORKDIR /app
 
-COPY pyproject.toml alembic.ini ./
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
+ENV PATH="/app/.venv/bin:$PATH"
+
+COPY pyproject.toml uv.lock alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
 
-# Installed as root on purpose: this writes to /usr/local/.../site-packages,
-# which the unprivileged app user has no business owning.
-RUN pip install --no-cache-dir ".[api]"
+RUN uv sync --locked --no-cache --no-editable --extra api
 
 # /app has to be writable by appuser so CPython can write __pycache__ alongside
 # the source. Left root-owned, that write fails silently - no error, just a cold

@@ -17,10 +17,13 @@ RUN useradd --create-home --uid 10001 appuser
 
 WORKDIR /app
 
-COPY pyproject.toml ./
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
+ENV PATH="/app/.venv/bin:$PATH"
+
+COPY pyproject.toml uv.lock ./
 COPY app ./app
 
-RUN pip install --no-cache-dir ".[api]"
+RUN uv sync --locked --no-cache --no-editable --extra api
 
 RUN chown -R appuser:appuser /app
 

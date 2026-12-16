@@ -8,7 +8,18 @@ fail CI the moment they drift (ADR-0009).
 """
 
 CUISINES = [
-    "italian", "mexican", "chinese", "japanese", "korean", "indian", "thai",
-    "vietnamese", "american", "mediterranean", "french", "middle_eastern", "other",
+    "italian",
+    "mexican",
+    "chinese",
+    "japanese",
+    "korean",
+    "indian",
+    "thai",
+    "vietnamese",
+    "american",
+    "mediterranean",
+    "french",
+    "middle_eastern",
+    "other",
 ]
 MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack", "dessert", "drink", "appetizer"]
