@@ -13,9 +13,10 @@ services and credentials.
 ## Decision
 
 - Resolve all extras together in `uv.lock`, and use Python 3.13 and pinned uv for local work, CI,
-  and images. Each image installs only its existing extra, non-editably; container entrypoints,
-  runtime users, and the deployment pipeline stay the same. Keep the package's Python 3.11
-  minimum separate from the Python 3.13 environment used to develop and deploy.
+  and images. Each image installs only its existing extra, non-editably, into a root-owned
+  virtual environment outside the runtime user's writable source tree. Container entrypoints,
+  runtime users, and deployment stay the same. Keep the package's Python 3.11 minimum separate
+  from the Python 3.13 environment used to develop and deploy.
 - Enforce a seven-day dependency release age when resolving with uv. Prepare Renovate's PEP 621
   manager and lock maintenance with the same policy, no automerge, and no hosted activation.
   Refresh a particular package with `uv lock --upgrade-package <name>` or all eligible packages

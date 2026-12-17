@@ -47,15 +47,26 @@ no provider credentials, and no production connection.
 
 Copy `.env.example` to `.env` on a fresh checkout. Generate the JWT secret and local registration
 code with the commands in the template. Never add these values to Git. Set `ANTHROPIC_API_KEY` only
-if you want to exercise real ingestion or chat. The Streamlit UI never needs that key.
+if you want to exercise real ingestion or chat. Keep `DATABASE_URL` and `REDIS_URL` pointed at your
+local services. If your shell already exports these settings, unset them before using `.env`.
+
+Start the dependencies and migrate the database. The readiness command checks the exact `DATABASE_URL`
+from the host before Alembic runs:
 
 ```sh
-docker compose up -d db redis
-uv run --no-sync alembic upgrade head
-uv run --no-sync uvicorn app.main:app --host 127.0.0.1 --reload
-# In separate terminals:
-uv run --no-sync celery -A app.worker worker --loglevel=info
-uv run --no-sync streamlit run app/ui/streamlit_app.py --server.address=127.0.0.1
+docker compose up -d --wait --wait-timeout 60 db redis &&
+  uv run --no-sync --env-file .env python scripts/wait_for_db.py &&
+  uv run --no-sync --env-file .env alembic upgrade head
+```
+
+Once migrations succeed, run each of the following in a separate terminal from the repository root.
+The API and worker read the same `.env` as the migration; the UI only needs the local API address.
+
+```sh
+uv run --no-sync --env-file .env uvicorn app.main:app --host 127.0.0.1 --reload
+uv run --no-sync --env-file .env celery -A app.worker worker --loglevel=info
+PYTHON_DOTENV_DISABLED=1 FEEDME_API_URL=http://127.0.0.1:8000 \
+  uv run --no-sync streamlit run app/ui/streamlit_app.py --server.address=127.0.0.1
 ```
 
 Open `http://127.0.0.1:8501`, register with your local registration code, and log in.

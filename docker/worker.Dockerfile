@@ -18,12 +18,14 @@ RUN useradd --create-home --uid 10001 appuser
 WORKDIR /app
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
-ENV PATH="/app/.venv/bin:$PATH"
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 COPY pyproject.toml uv.lock ./
 COPY app ./app
 
-RUN uv sync --locked --no-cache --no-editable --extra api
+RUN uv sync --locked --no-cache --no-editable --extra api \
+    && rm -f "$UV_PROJECT_ENVIRONMENT/.lock"
 
 RUN chown -R appuser:appuser /app
 
