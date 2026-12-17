@@ -64,7 +64,7 @@ def merge_duplicate_ingredients(session: Session) -> list[IngredientMerge]:
             # keeps one link, with both quantities rather than silently losing one.
             # Deletes are flushed before repointing so no UPDATE can collide.
             survivor_by_recipe: dict[int, RecipeIngredient] = {}
-            for link in sorted(links, key=lambda l: l.ingredient_id != keeper.id):
+            for link in sorted(links, key=lambda item: item.ingredient_id != keeper.id):
                 survivor = survivor_by_recipe.get(link.recipe_id)
                 if survivor is None:
                     survivor_by_recipe[link.recipe_id] = link

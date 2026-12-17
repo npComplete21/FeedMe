@@ -233,7 +233,9 @@ def test_4xx_is_terminal_and_5xx_is_retryable(public_dns):
 
 
 def test_rejects_non_html_and_oversized_pages(public_dns, monkeypatch):
-    pdf = lambda r: httpx.Response(200, content=b"%PDF", headers={"content-type": "application/pdf"})
+    def pdf(_request):
+        return httpx.Response(200, content=b"%PDF", headers={"content-type": "application/pdf"})
+
     with pytest.raises(WebsiteFetchError, match="isn't a web page"):
         fetch_page(URL, client=_client(pdf))
 
